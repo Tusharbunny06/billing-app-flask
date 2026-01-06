@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Billing App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        form input {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        form button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            transition: background 0.3s;
+        }
+
+        form button:hover {
+            background-color: #0056b3;
+        }
+
+        form a {
+            padding: 8px 20px;
+            border-radius: 6px;
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        form a:hover {
+            background-color: #495057;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        .actions a {
+            margin: 0 5px;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            color: white;
+            font-size: 13px;
+        }
+
+        .edit-btn {
+            background-color: #28a745;
+        }
+
+        .edit-btn:hover {
+            background-color: #1e7e34;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+        }
+
+        .delete-btn:hover {
+            background-color: #a71d2a;
+        }
+
+        .download-btn, .clear-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            color: white;
+            transition: background 0.3s;
+        }
+
+        .download-btn {
+            background-color: #17a2b8;
+        }
+
+        .download-btn:hover {
+            background-color: #117a8b;
+        }
+
+        .clear-btn {
+            background-color: #6c757d;
+        }
+
+        .clear-btn:hover {
+            background-color: #495057;
+        }
+
+        h3 {
+            text-align: right;
+            margin-top: 20px;
+            color: #333;
+        }
+
+    </style>
+</head>
+<body>
+
+<h2>🧾 Billing Application</h2>
+
+<form method="post" action="/">
+    Customer Name:
+    <input name="customer_name" value="{{ customer_name }}" required>
+
+    Date:
+    <input type="date" name="bill_date" value="{{ bill_date }}" required>
+
+    Item:
+    <input name="item" value="{{ edit_item.item if edit_item else '' }}" required>
+
+    Qty:
+    <input type="number" name="qty" min="1" value="{{ edit_item.qty if edit_item else '' }}" required>
+
+    Price:
+    <input type="number" name="price" min="0" step="0.01" value="{{ edit_item.price if edit_item else '' }}" required>
+
+    {% if edit_item %}
+    <input type="hidden" name="edit_index" value="{{ edit_index }}">
+    <button type="submit">Update Item</button>
+    <a href="{{ url_for('index') }}">Cancel</a>
+    {% else %}
+    <button type="submit">Add Item</button>
+    {% endif %}
+</form>
+
+{% if has_items %}
+<table>
+    <tr>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Total</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for i in items %}
+    <tr>
+        <td>{{ i.item }}</td>
+        <td>{{ i.qty }}</td>
+        <td>₹{{ i.price }}</td>
+        <td>₹{{ i.total }}</td>
+        <td class="actions">
+            <a href="/edit/{{ loop.index0 }}" class="edit-btn">✏️ Edit</a>
+            <a href="/delete/{{ loop.index0 }}" class="delete-btn">🗑️ Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Grand Total: ₹{{ grand_total }}</h3>
+
+<a href="/download" class="download-btn">📥 Download Invoice</a>
+<a href="/clear" class="clear-btn">🗑️ Clear Bill</a>
+{% endif %}
+
+</body>
+</html>
